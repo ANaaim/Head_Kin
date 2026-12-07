@@ -36,7 +36,8 @@ def model_creation_from_measured_data(static_trial_path: Path, model_name: str,
     # Generate the personalized kinematic model
     reduced_model = BiomechanicalModel()
     reduced_model.add_segment(Segment(name="Ground"))
-
+    
+    ## define a Ground segment based on the orientation of the thorax () + getting the global positoin of head in this frame
     reduced_model.add_segment(
         Segment(
             name="Thorax",
@@ -50,7 +51,7 @@ def model_creation_from_measured_data(static_trial_path: Path, model_name: str,
                     start="T1",
                     end="IJ"),
                 second_axis=Axis(name=Axis.Name.Y, start="T3", end="T1"),
-                axis_to_keep=Axis.Name.X,
+                axis_to_keep=Axis.Name.X, 
             ),
             mesh=Mesh(("IJ", "PX", "T1", "T3"), is_local=False),
         ))

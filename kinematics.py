@@ -58,7 +58,8 @@ def main(filename, model_name, show: bool = True):
     name_csv = Path(filename).with_suffix(".csv")
     df.to_csv(name_csv, index=False)
     print(f"Exported kinematics to {name_csv}")
-    
+
+
     if show:
         nb_seconds = 3
         t_span = np.linspace(0, nb_seconds, nb_frames)
