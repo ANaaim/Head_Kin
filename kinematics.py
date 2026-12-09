@@ -30,7 +30,7 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     trial = C3dData(filename)
     nb_frames = trial.nb_frames
 
-
+    ## CALCULATION OF THE GENERALIZED COORDINATES
     first_frame = trial.ezc3d_data.parameters["PROCESSING"]["Cropped Measurement Start Frame"]["value"][0]
     last_frame = trial.ezc3d_data.parameters["PROCESSING"]["Cropped Measurement End Frame"]["value"][0]
     print(f"First frame: {first_frame}, last frame: {last_frame}")
@@ -40,6 +40,7 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     IK = biorbd.InverseKinematics(model, markers)
     q_recons = IK.solve()
 
+    # EXTRACTION OF KINEMATICS FROM THE GENERALIZED COORDINATES
     # Extract kinematics from the reconstructed generalized coordinates
     dict_kinematics = extract_kinematic.from_IK_q(q_recons, model, euler_order)
     head_rot_z = dict_kinematics["head_rot_z"]
@@ -51,14 +52,12 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     ground_to_head_euler = dict_kinematics["ground_to_head_euler"]
     thorax_to_head_euler = dict_kinematics["thorax_to_head_euler"]
     head_to_head_euler = dict_kinematics["head_to_head_euler"]
+    
+    ## EXTRACTION OF THE IMPACTOR SPEED at impact
     # Calculate the speed of the impactor
     speed, speed_filtered_pre, speed_filtered_post = calculate_speed.impactor(filename, marker_to_use="Imp_R1")
 
-    # export a csv of the kinematics containing the head rotation and the first frame time 
-    
-    # Compute time vector based on frame count and sampling frequency
-    frame = np.arange(first_frame, last_frame, dtype=int)
-    # Extract Head_RotZ values
+
     
 
     if euler_order.lower() == "zyx":
@@ -67,6 +66,7 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
         ind_euler_x = 2
     
     # Create DataFrame
+    frame = np.arange(first_frame, last_frame, dtype=int)
     df = pd.DataFrame({
         "Frame": frame,
         "Head_RotZ": head_rot_z,
