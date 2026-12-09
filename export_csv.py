@@ -60,6 +60,12 @@ def export_csv(filename,dict_kinematics,speed_dict, first_frame, last_frame,eule
     df["Impactor_Speed_At_Impact (m/s)"] = speed_at_impact
     df["Impact_Frame"] = impact_frame
     # Export to CSV in the same directory as the input file
-    name_csv = Path(filename).with_suffix(".csv")
+
+    folder_subject = Path(filename).parent
+    folder_csv = folder_subject / "kinematics"
+
+    # Create the folder if it doesn't exist
+    folder_csv.mkdir(parents=True, exist_ok=True)
+    name_csv = folder_csv / f"{Path(filename).stem}.csv"
     df.to_csv(name_csv, index=False)
     print(f"Exported kinematics to {name_csv}")
