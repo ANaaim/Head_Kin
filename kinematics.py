@@ -32,16 +32,7 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     # EXTRACTION OF KINEMATICS FROM THE GENERALIZED COORDINATES
     # Extract kinematics from the reconstructed generalized coordinates
     dict_kinematics = extract_kinematic.from_IK_q(q_recons, model, euler_order)
-    head_rot_z = dict_kinematics["head_rot_z"]
-    head_rot_y = dict_kinematics["head_rot_y"]
-    head_rot_x = dict_kinematics["head_rot_x"]
-    head_in_thorax = dict_kinematics["head_in_thorax"]
-    head_in_global = dict_kinematics["head_in_global"]
-    ground_to_thorax_euler = dict_kinematics["ground_to_thorax_euler"]
-    ground_to_head_euler = dict_kinematics["ground_to_head_euler"]
-    thorax_to_head_euler = dict_kinematics["thorax_to_head_euler"]
-    head_to_head_euler = dict_kinematics["head_to_head_euler"]
-    
+
     ## EXTRACTION OF THE IMPACTOR SPEED at impact
     # Calculate the speed of the impactor
     speed, speed_filtered_pre, speed_filtered_post = calculate_speed.impactor(filename, marker_to_use="Imp_R1")   
