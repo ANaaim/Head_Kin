@@ -47,9 +47,16 @@ def impactor(c3d_file_path, marker_to_use="Imp_R1", filter_data=True, cutoff_fre
     speed = np.linalg.norm(np.diff(marker_data, axis=1), axis=0)*frequency  # speed = distance / time, time = 1/frequency
     speed_filtered_pre = np.linalg.norm(np.diff(marker_data_filtered, axis=1), axis=0)*frequency
     speed_filtered_post = signal.filtfilt(b, a, speed) if filter_data else speed
+    acceleration = np.gradient(speed_filtered_post)*frequency
+    
+    displacement = marker_data[:,:-1]
+    # Express in the frame with Y up and Z pointing on right
+    displacement_correct_frame = np.zeros_like(displacement)
+    displacement_correct_frame[0,:] =  displacement[0,:]
+    displacement_correct_frame[1,:] =  displacement[2,:]
+    displacement_correct_frame[2,:] = -displacement[1,:]
 
-
-    return speed,speed_filtered_pre,speed_filtered_post
+    return displacement_correct_frame,speed,speed_filtered_pre,speed_filtered_post,acceleration
 
 def speed_at_impact(speed, impact_frame,first_frame, frame_to_mean):
     """

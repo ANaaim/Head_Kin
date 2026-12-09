@@ -35,7 +35,7 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
 
     ## EXTRACTION OF THE IMPACTOR SPEED at impact
     # Calculate the speed of the impactor
-    speed, speed_filtered_pre, speed_filtered_post = calculate_speed.impactor(filename, marker_to_use="Imp_R1")   
+    displacement,speed, speed_filtered_pre, speed_filtered_post,acceleration = calculate_speed.impactor(filename, marker_to_use="Imp_R1")   
     # calculate impact time
     impact_frame = detect_impact.from_point_acceleration(speed,frequency=1000 ,first_frame_in_c3d=first_frame)
     speed_at_impact = calculate_speed.speed_at_impact(speed, impact_frame, first_frame = first_frame, frame_to_mean=10)
@@ -43,7 +43,9 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
                 "speed_filtered_pre": speed_filtered_pre,
                 "speed_filtered_post": speed_filtered_post,
                 "speed_at_impact": speed_at_impact,
-                "impact_frame": impact_frame}
+                "impact_frame": impact_frame,
+                "displacement": displacement,
+                "acceleration": acceleration}
 
     export_csv.export_csv(filename,dict_kinematics,dict_speed, first_frame, last_frame,euler_order)
     

@@ -1,5 +1,3 @@
-
-
 ## Installation Instructions
 
 Use miniconda or mini forge to manage your python environments.(We advise using miniforge as it is more likely to avoid any license problem in the future)
