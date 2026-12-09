@@ -21,12 +21,14 @@ for subject in list_subjects_to_process:
         static_trial_path = static_files[0]
     print(f"Found static files for subject {subject}: {static_trial_path}")
 
+    # put the biomod file in the same folder as the static trial
+    biomod_filename = static_trial_path.parent / f"Head_{subject}"
+    
 
-
-    model_creation_from_measured_data(static_trial_path, model_name=f"Head_{subject}", 
+    model_creation_from_measured_data(static_trial_path, model_name=str(biomod_filename), 
                                     animate_model=False)
     for dynamic_file in dynamic_files:
         print(f"Processing dynamic file {dynamic_file} for subject {subject}")
-        kinematics.main(str(dynamic_file), f"Head_{subject}.bioMod",plot_figures=True,show=False)
+        kinematics.main(str(dynamic_file),  str(biomod_filename)+".bioMod",plot_figures=True,show=False)
 
 
