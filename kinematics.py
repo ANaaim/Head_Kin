@@ -6,6 +6,7 @@ import biorbd
 from biobuddy import C3dData
 import pandas as pd
 import calculate_speed
+import extract_kinematic
 
 #
 # This examples shows how to
@@ -28,10 +29,7 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     model = biorbd.Model(model_name)
     trial = C3dData(filename)
     nb_frames = trial.nb_frames
-    name_dofs = [model.nameDof()[i].to_string() for i in range(model.nbQ())]
-    dict_dof = {}
-    for ind,name in enumerate(name_dofs):
-        dict_dof[name] = ind
+
 
     first_frame = trial.ezc3d_data.parameters["PROCESSING"]["Cropped Measurement Start Frame"]["value"][0]
     last_frame = trial.ezc3d_data.parameters["PROCESSING"]["Cropped Measurement End Frame"]["value"][0]
@@ -41,8 +39,19 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     markers = trial.get_position(markerNames)[:3,:,:]
     IK = biorbd.InverseKinematics(model, markers)
     q_recons = IK.solve()
-    q_2_export = q_recons[[dict_dof["Head_RotZ"]]]
 
+    # Extract kinematics from the reconstructed generalized coordinates
+    dict_kinematics = extract_kinematic.from_IK_q(q_recons, model, euler_order)
+    head_rot_z = dict_kinematics["head_rot_z"]
+    head_rot_y = dict_kinematics["head_rot_y"]
+    head_rot_x = dict_kinematics["head_rot_x"]
+    head_in_thorax = dict_kinematics["head_in_thorax"]
+    head_in_global = dict_kinematics["head_in_global"]
+    ground_to_thorax_euler = dict_kinematics["ground_to_thorax_euler"]
+    ground_to_head_euler = dict_kinematics["ground_to_head_euler"]
+    thorax_to_head_euler = dict_kinematics["thorax_to_head_euler"]
+    head_to_head_euler = dict_kinematics["head_to_head_euler"]
+    # Calculate the speed of the impactor
     speed, speed_filtered_pre, speed_filtered_post = calculate_speed.impactor(filename, marker_to_use="Imp_R1")
 
     # export a csv of the kinematics containing the head rotation and the first frame time 
@@ -50,74 +59,7 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     # Compute time vector based on frame count and sampling frequency
     frame = np.arange(first_frame, last_frame, dtype=int)
     # Extract Head_RotZ values
-    head_rot_z = q_recons[dict_dof["Head_RotZ"], :]
-    head_rot_y = q_recons[dict_dof["Head_RotY"], :]
-    head_rot_x = q_recons[dict_dof["Head_RotX"], :]
-
-    # extract all the JCS from the model
-    nb_segment = model.nbSegment()
-    nb_frames = q_recons.shape[1]
-    homogeneous_matrices = np.zeros((4, 4, nb_segment, nb_frames))
-    for ind_frame in range(nb_frames):
-        q_frame = q_recons[:, ind_frame]
-        all_jcs = model.allGlobalJCS(q_frame)
-        for seg in range(nb_segment):
-            jcs = all_jcs[seg]
-            jcs_rot = jcs.to_array()
-            homogeneous_matrices[:, :, seg, ind_frame] = jcs_rot
-            # export the rotation matrix to a csv file
-    dict_seg = {}
-    for ind_seg,seg in enumerate(model.segments()):
-        seg_name = model.segment(ind_seg).name().to_string()
-        dict_seg[seg_name] = ind_seg
-
-    # get teh translation matrix of the head segment express in the thorax segment
-    head_in_thorax = np.zeros((3, nb_frames))
-    head_in_global = np.zeros((3, nb_frames))
-    head_idx = dict_seg["Head"]
-    thorax_idx = dict_seg["Thorax"]
-    ground_frame = np.zeros((4,4))
-    ground_frame[0,0] = 1.0
-    ground_frame[1,2] = -1.0
-    ground_frame[2,1] = 1.0
-    ground_frame[3,3] = 1.0
-
-    ground_to_thorax_euler = np.zeros((3, nb_frames))
-    ground_to_head_euler = np.zeros((3, nb_frames))
-    thorax_to_head_euler = np.zeros((3, nb_frames))
-    head_to_head_euler = np.zeros((3, nb_frames))
-
-    for ind_frame in range(nb_frames):
-        head_pos = homogeneous_matrices[:3, 3, head_idx, ind_frame]
-        thorax_pos = homogeneous_matrices[:3, 3, thorax_idx, ind_frame]
-        if ind_frame ==0:
-            head_ref = homogeneous_matrices[:3, :3, head_idx, 0]
-        
-        head_in_thorax[:, ind_frame] = head_pos - thorax_pos
-        head_in_global[:, ind_frame] = head_pos
-        
-        # project the head position in the thorax frame using the thorax rotation matrix
-        thorax_rot = homogeneous_matrices[:3, :3, thorax_idx, ind_frame]
-        head_rot = homogeneous_matrices[:3, :3, head_idx, ind_frame]
-        ground_rot = ground_frame[:3, :3] 
-        head_in_thorax[:, ind_frame] = thorax_rot.T @ head_in_thorax[:, ind_frame]
-        head_in_global[:, ind_frame] = ground_rot.T @ head_in_global[:, ind_frame]
-        
-        # rotation from ground to thorax
-        R_Ground_to_Thorax = ground_rot.T @ thorax_rot
-        R_Ground_to_Head = ground_rot.T @ head_rot
-        R_thorax_to_head = thorax_rot.T @ head_rot
-        R_head_in_head_ref = head_ref.T @ head_rot
-        import scipy.spatial.transform
-        r_thorax_to_head = scipy.spatial.transform.Rotation.from_matrix(R_thorax_to_head)
-        r_ground_to_thorax = scipy.spatial.transform.Rotation.from_matrix(R_Ground_to_Thorax)
-        r_ground_to_head = scipy.spatial.transform.Rotation.from_matrix(R_Ground_to_Head)
-        r_head_to_head_ref = scipy.spatial.transform.Rotation.from_matrix(R_head_in_head_ref)
-
-        ground_to_thorax_euler[:, ind_frame] = r_ground_to_thorax.as_euler(euler_order, degrees=False)
-        ground_to_head_euler[:, ind_frame] = r_ground_to_head.as_euler(euler_order, degrees=False)
-        thorax_to_head_euler[:, ind_frame] = r_thorax_to_head.as_euler(euler_order, degrees=False)
-        head_to_head_euler[:, ind_frame] = r_head_to_head_ref.as_euler(euler_order, degrees=False)
+    
 
     if euler_order.lower() == "zyx":
         ind_euler_z = 0
