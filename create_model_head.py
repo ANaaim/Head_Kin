@@ -28,7 +28,6 @@ from pathlib import Path
 
 
 def model_creation_from_measured_data(static_trial_path: Path, model_name: str, 
-                                      ind_point_to_add: list,
                                       animate_model: bool = True):
 
     static_trial = C3dData(str(static_trial_path))
@@ -45,22 +44,22 @@ def model_creation_from_measured_data(static_trial_path: Path, model_name: str,
             translations=Translations.XYZ,
             rotations=Rotations.XYZ,
             segment_coordinate_system=SegmentCoordinateSystem(
-                origin=SegmentCoordinateSystemUtils.mean_markers(["IJ", "T1"]),
+                origin=SegmentCoordinateSystemUtils.mean_markers(["Shoulder_R", "Shoulder_L"]),
                 first_axis=Axis(
-                    name=Axis.Name.X,
-                    start="T1",
-                    end="IJ"),
-                second_axis=Axis(name=Axis.Name.Y, start="T3", end="T1"),
-                axis_to_keep=Axis.Name.X, 
+                    name=Axis.Name.Z,
+                    start="Shoulder_L",
+                    end="Shoulder_R"),
+                second_axis=Axis(name=Axis.Name.X, start="T1", end=SegmentCoordinateSystemUtils.mean_markers(["Shoulder_R", "Shoulder_L"])),
+                axis_to_keep=Axis.Name.Z, 
             ),
-            mesh=Mesh(("IJ", "PX", "T1", "T3"), is_local=False),
+            mesh=Mesh(("Shoulder_R", "Shoulder_L", "T1"), is_local=False),
         ))
     
-    reduced_model.segments["Thorax"].add_marker(Marker("IJ", is_technical=True, is_anatomical=True))
-    reduced_model.segments["Thorax"].add_marker(Marker("PX", is_technical=True, is_anatomical=True))
-    reduced_model.segments["Thorax"].add_marker(Marker("T1", is_technical=True, is_anatomical=True))
-    reduced_model.segments["Thorax"].add_marker(Marker("T2", is_technical=True, is_anatomical=True))
-    reduced_model.segments["Thorax"].add_marker(Marker("T3", is_technical=True, is_anatomical=True))
+    reduced_model.segments["Thorax"].add_marker(Marker("Thorax_L", is_technical=True, is_anatomical=True))
+    reduced_model.segments["Thorax"].add_marker(Marker("Thorax_B", is_technical=True, is_anatomical=True))
+    reduced_model.segments["Thorax"].add_marker(Marker("Thorax_R", is_technical=True, is_anatomical=True))
+    reduced_model.segments["Thorax"].add_marker(Marker("Thorax_M", is_technical=True, is_anatomical=True))
+
     
 
     reduced_model.add_segment(
@@ -70,20 +69,20 @@ def model_creation_from_measured_data(static_trial_path: Path, model_name: str,
             translations=Translations.XYZ,
             rotations=Rotations.ZYX,
             segment_coordinate_system=SegmentCoordinateSystem(
-                origin=SegmentCoordinateSystemUtils.mean_markers(["R_ear", "L_ear"]),
+                origin=SegmentCoordinateSystemUtils.mean_markers(["Tete_ER", "Tete_EL"]),
                 first_axis=Axis(
-                    name=Axis.Name.Y,
-                    start=SegmentCoordinateSystemUtils.mean_markers(["R_ear", "L_ear"]),
-                    end="Up_head"),
-                second_axis=Axis(name=Axis.Name.Z, start="L_ear", end="R_ear"),
+                        name=Axis.Name.Y,
+                        start=SegmentCoordinateSystemUtils.mean_markers(["Tete_ER", "Tete_EL"]),
+                    end="Tete_Top"),
+                second_axis=Axis(name=Axis.Name.Z, start="Tete_EL", end="Tete_ER"),
                 axis_to_keep=Axis.Name.Z,
             ),
-            mesh=Mesh(("R_ear", "L_ear", "Occ", "Up_head", "Front_Head"), is_local=False),
+            mesh=Mesh(("Tete_ER", "Tete_EL", "Tete_ER"), is_local=False),
         ))
     
-    for ind in ind_point_to_add:
-        reduced_model.segments["Head"].add_marker(Marker(f"Tech_{ind:02d}", is_technical=True, is_anatomical=True))
-
+    reduced_model.segments["Head"].add_marker(Marker("Tete_ER", is_technical=True, is_anatomical=True))
+    reduced_model.segments["Head"].add_marker(Marker("Tete_EL", is_technical=True, is_anatomical=True))
+    reduced_model.segments["Head"].add_marker(Marker("Tete_Top", is_technical=True, is_anatomical=True))
     # Put the model together, print it and print it to a bioMod file
     model_real = reduced_model.to_real(static_trial)
     model_real.to_biomod(output_model_filepath)
