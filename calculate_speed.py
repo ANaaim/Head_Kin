@@ -72,14 +72,3 @@ def speed_at_impact(speed, impact_frame,first_frame, frame_to_mean):
             return np.mean(speed[0:impact_frame])
     else:
         raise ValueError("Impact frame is out of bounds for the speed array.")
-
-if __name__ == "__main__":
-    c3d_file_path = "Data/Stoto/pdr_sa_imptete_55_S6_30deg.c3d"
-    speed = impactor(c3d_file_path)
-    print(f"Speed of the impactor: {speed}")
-    from matplotlib import pyplot as plt
-    plt.title("Speed of the Impactor")
-    plt.xlabel("Frame")
-    plt.ylabel("Speed (m/s)")
-    plt.plot(speed)
-    plt.show()

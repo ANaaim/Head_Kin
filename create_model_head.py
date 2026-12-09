@@ -17,12 +17,8 @@ from biobuddy import (
     SegmentCoordinateSystem,
     Translations,
     Rotations,
-    DeLevaTable,
-    Sex,
-    SegmentName,
     ViewAs,
     SegmentCoordinateSystemUtils,
-    RotoTransMatrix,
 )
 from pathlib import Path
 
@@ -92,15 +88,3 @@ def model_creation_from_measured_data(static_trial_path: Path, model_name: str,
 
 
     return model_real
-
-
-# def main():
-
-#     # Load the static trial
-#     static_trial = C3dData(f".\Data\static_S4.c3d")
-#     print("Creating the model from measured data...")
-#     model_creation_from_measured_data(static_trial, model_name="Head_S4", ind_point_to_add=list(range(13, 23)))
-
-
-if __name__ == "__main__":
-    main()

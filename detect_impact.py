@@ -18,22 +18,6 @@ def from_head_to_head_flexion(head_to_head_flexion,first_frame_in_c3d):
     threshold = 0.01 * np.max(np.abs(gradient))
     impact_time_index = np.where(np.abs(gradient) > threshold)[0][0]
     impact_frame = impact_time_index
-    # print(f"Impact time index: {impact_time_index}, Impact frame: {impact_frame}")  
-    # # plot it 
-    # plt.figure()
-    # plt.subplot(2, 1, 1)
-    # plt.plot(head_to_head_flexion)
-    # plt.plot(head_to_head_flexion_filtered)
-    # # plot the impact time on the graph
-    # plt.axvline(x=impact_time_index, color='r', linestyle='--', label='Impact Time')
-    # plt.legend()
-    # plt.title("Head to Head Flexion")
-    # plt.subplot(2, 1, 2)
-    # plt.plot(gradient)
-    # plt.axvline(x=impact_time_index, color='r', linestyle='--', label='Impact Time')
-    # plt.legend()
-    # plt.title("Gradient of Head to Head Flexion")
-    # plt.show()
     
     return impact_frame + first_frame_in_c3d
 
