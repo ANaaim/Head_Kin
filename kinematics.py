@@ -7,19 +7,8 @@ from biobuddy import C3dData
 import pandas as pd
 import calculate_speed
 import extract_kinematic
-
-#
-# This examples shows how to
-#     1. Load a model
-#     2. Generate data (should be acquired via real data)
-#     3. Create a Kalman filter
-#     4. Apply the Kalman filter (inverse kinematics)
-#     5. Plot the kinematics (Q), velocity (Qdot) and acceleration (Qddot)
-#
-# Please note that this example will work only with the Eigen backend.
-# Please also note that kalman will be VERY slow if compiled in debug
-#
-
+import detect_impact
+import export_csv
 
 
 
@@ -55,56 +44,18 @@ def main(filename, model_name, euler_order: str = "zyx", plot_figures: bool = Fa
     
     ## EXTRACTION OF THE IMPACTOR SPEED at impact
     # Calculate the speed of the impactor
-    speed, speed_filtered_pre, speed_filtered_post = calculate_speed.impactor(filename, marker_to_use="Imp_R1")
-
-
-    
-
-    if euler_order.lower() == "zyx":
-        ind_euler_z = 0
-        ind_euler_y = 1
-        ind_euler_x = 2
-    
-    # Create DataFrame
-    frame = np.arange(first_frame, last_frame, dtype=int)
-    df = pd.DataFrame({
-        "Frame": frame,
-        "Head_RotZ": head_rot_z,
-        "Head_RotY": head_rot_y,
-        "Head_RotX": head_rot_x,
-        "Head_Position_In_Thorax_X": head_in_thorax[0, :],
-        "Head_Position_In_Thorax_Y": head_in_thorax[1, :],
-        "Head_Position_In_Thorax_Z": head_in_thorax[2, :],
-        "Head_Position_In_Global_X": head_in_global[0, :],
-        "Head_Position_In_Global_Y": head_in_global[1, :],  
-        "Head_Position_In_Global_Z": head_in_global[2, :],
-        "Ground_to_Thorax_RotZ": ground_to_thorax_euler[ind_euler_z, :],
-        "Ground_to_Thorax_RotY": ground_to_thorax_euler[ind_euler_y, :],
-        "Ground_to_Thorax_RotX": ground_to_thorax_euler[ind_euler_x, :],
-        "Ground_to_Head_RotZ": ground_to_head_euler[ind_euler_z, :],
-        "Ground_to_Head_RotY": ground_to_head_euler[ind_euler_y, :],
-        "Ground_to_Head_RotX": ground_to_head_euler[ind_euler_x, :],
-        "Thorax_to_Head_RotZ": thorax_to_head_euler[ind_euler_z, :],
-        "Thorax_to_Head_RotY": thorax_to_head_euler[ind_euler_y, :],
-        "Thorax_to_Head_RotX": thorax_to_head_euler[ind_euler_x, :],
-        "Head_to_Head_RotZ": head_to_head_euler[ind_euler_z, :],
-        "Head_to_Head_RotY": head_to_head_euler[ind_euler_y, :],
-        "Head_to_Head_RotX": head_to_head_euler[ind_euler_x, :],
-        "Impactor_Speed (m/s)": speed,
-        "Impactor_Speed_Filtered_Pre (m/s)": speed_filtered_pre,
-        "Impactor_Speed_Filtered_Post (m/s)": speed_filtered_post
-    })
+    speed, speed_filtered_pre, speed_filtered_post = calculate_speed.impactor(filename, marker_to_use="Imp_R1")   
     # calculate impact time
-    import detect_impact
     impact_frame = detect_impact.from_point_acceleration(speed,frequency=1000 ,first_frame_in_c3d=first_frame)
     speed_at_impact = calculate_speed.speed_at_impact(speed, impact_frame, first_frame = first_frame, frame_to_mean=10)
-    df["Impactor_Speed_At_Impact (m/s)"] = speed_at_impact
-    df["Impact_Frame"] = impact_frame
-    # Export to CSV in the same directory as the input file
-    name_csv = Path(filename).with_suffix(".csv")
-    df.to_csv(name_csv, index=False)
-    print(f"Exported kinematics to {name_csv}")
-
+    dict_speed = {"speed": speed,
+                "speed_filtered_pre": speed_filtered_pre,
+                "speed_filtered_post": speed_filtered_post,
+                "speed_at_impact": speed_at_impact,
+                "impact_frame": impact_frame}
+    euler_order = "zyx"
+    export_csv.export_csv(filename,dict_kinematics,dict_speed, first_frame, last_frame,euler_order)
+    
     if plot_figures:
         import matplotlib.pyplot as plt
 
