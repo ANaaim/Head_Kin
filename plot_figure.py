@@ -106,3 +106,5 @@ def plot_figure(filename,dict_kinematics,speed_dict, first_frame, last_frame,eul
 
     plt.tight_layout()
     plt.savefig(folder_figure / f"{figure_name}_head_positions.png")
+
+    plt.close('all')
