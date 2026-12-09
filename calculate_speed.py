@@ -3,7 +3,7 @@ from scipy import signal
 import ezc3d
 import numpy as np
 
-def impactor(c3d_file_path, marker_to_use="Imp_R1", filter_data=True):
+def impactor(c3d_file_path, marker_to_use="Imp_R1", filter_data=True, cutoff_frequency=200):
     """
     Calculate the speed of the impactor from a c3d file.
 
@@ -38,10 +38,9 @@ def impactor(c3d_file_path, marker_to_use="Imp_R1", filter_data=True):
     marker_data = markers[:3, marker_index, :]  # shape: (3, n_frames)
 
     # filter with a low-pass Butterworth filter
-    cutoff_frequency = 200  # Hz
     nyquist_frequency = 0.5 * frequency
     normal_cutoff = cutoff_frequency / nyquist_frequency
-    b, a = signal.butter(3, normal_cutoff, btype='low')
+    b, a = signal.butter(4, normal_cutoff, btype='low')
     marker_data_filtered = signal.filtfilt(b, a, marker_data, axis=1)
 
     # Calculate the speed of the impactor

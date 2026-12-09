@@ -1,18 +1,17 @@
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy import signal
 
-
-def from_point_acceleration(point_speed,frequency,first_frame_in_c3d):
+def from_point_acceleration(point_speed,frequency,first_frame_in_c3d, cutoff_frequency=100):
     # lets find at the beginning of the trial the first time the head move 
     #calculate the gradient of the point_acceleration
     # filter the point_acceleration with a low pass filter
-    from scipy import signal
-    cutoff_frequency = 100  # Hz
     # get the frequency of the point_acceleration
 
-    # design a low-pass filter
+    #  low-pass filter
     b, a = signal.butter(4, cutoff_frequency / (frequency / 2), btype='low')
+    
     # apply the filter to the point_acceleration
     point_acceleration_filtered = signal.filtfilt(b, a, point_speed)
     gradient = np.gradient(point_acceleration_filtered)
